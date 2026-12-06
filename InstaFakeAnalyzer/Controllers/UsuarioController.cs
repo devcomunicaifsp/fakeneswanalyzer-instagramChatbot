@@ -1,7 +1,7 @@
 ﻿using InstaFakeAnalyzer.Data;
+using InstaFakeAnalyzer.DTOs;
 using InstaFakeAnalyzer.Models;
 using InstaFakeAnalyzer.Utils;
-using InstaFakeAnalyzerClient.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,47 +18,63 @@ public class UsuarioController : ControllerBase
         _context = context;
     }
 
-    private async Task<bool> UsuarioJaCadastrado(string NomeUsuario)
+    private async Task<bool> UsuarioJaCadastrado(string email)
     {
-        var usuario = await _context.Usuario.FirstOrDefaultAsync(u => u.NomeUsuario == NomeUsuario);
+        var usuario = await _context.Usuario.FirstOrDefaultAsync(
+            u => u.Email.ToLower() == email);
         return usuario != null;
     }
 
     [HttpPost("cadastrar")]
-    public async Task<IActionResult> CadastrarUsuario([FromBody] Usuario usuario)
+    public async Task<IActionResult> CadastrarUsuario([FromBody] CadastroUsuarioRequest cadastro)
     {
-        if (string.IsNullOrWhiteSpace(usuario.Nome) ||
-            string.IsNullOrWhiteSpace(usuario.NomeUsuario) ||
-            string.IsNullOrWhiteSpace(usuario.Senha))
-            return BadRequest(new { resultado = "Nome, email e senha são obrigatórios." });
+        if (string.IsNullOrWhiteSpace(cadastro.NomeCompleto) ||
+            string.IsNullOrWhiteSpace(cadastro.Email) ||
+            string.IsNullOrWhiteSpace(cadastro.Senha))
+            return BadRequest(new { resultado = "Nome completo, email e senha são obrigatórios." });
 
-        if (await UsuarioJaCadastrado(usuario.NomeUsuario))
+        var email = cadastro.Email.Trim().ToLowerInvariant();
+        if (await UsuarioJaCadastrado(email))
             return BadRequest(new
             {
-                resultado = "Usuário já cadastrado"
+                resultado = "Email já cadastrado"
             });
-        usuario.Senha = MD5.Md5Hash(usuario.Senha); // Hash da senha
-        usuario.Id = Guid.NewGuid();
-        usuario.DataCadastro = DateTime.UtcNow;
-        usuario.tipoUsuario ??= Usuario.TipoUsuario.Comum;
-        usuario.snAtivo = true;
-        usuario.ScoreContribuidor = 0;
+
+        var usuario = new Usuario
+        {
+            UsuarioId = Guid.NewGuid(),
+            NomeCompleto = cadastro.NomeCompleto.Trim(),
+            Email = email,
+            Senha = MD5.Md5Hash(cadastro.Senha),
+            DataCadastro = DateTime.UtcNow,
+            TipoUsuario = NormalizarTipoUsuario(cadastro.TipoUsuario),
+            Ativo = true,
+            ScoreContribuidor = 0
+        };
+
         _context.Usuario.Add(usuario);
         await _context.SaveChangesAsync();
-        return Ok(); // Cadastro bem-sucedido
+        return Ok(UsuarioResponse.From(usuario));
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> FazerLogin([FromBody] Usuario user)
+    public async Task<IActionResult> FazerLogin([FromBody] LoginRequest login)
     {
+        if (string.IsNullOrWhiteSpace(login.Email) || string.IsNullOrWhiteSpace(login.Senha))
+            return BadRequest(new { resultado = "Email e senha são obrigatórios." });
+
+        var email = login.Email.Trim().ToLowerInvariant();
         var usuario = await _context.Usuario.FirstOrDefaultAsync(u =>
-            u.NomeUsuario == user.NomeUsuario &&
-            u.Senha == MD5.Md5Hash(user.Senha) &&
-            u.snAtivo == true);
-        if (usuario != null)
+            u.Email.ToLower() == email &&
+            u.Ativo);
+        if (usuario != null &&
+            string.Equals(
+                usuario.Senha,
+                MD5.Md5Hash(login.Senha),
+                StringComparison.OrdinalIgnoreCase))
         {
             Sessao.Iniciar(usuario);
-            return Ok(usuario);
+            return Ok(UsuarioResponse.From(usuario));
         }
 
         return BadRequest(new
@@ -75,14 +91,22 @@ public class UsuarioController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> ObterUsuarioLogado()
+    public IActionResult ObterUsuarioLogado()
     {
         var usuario = Sessao.ObterUsuarioLogado();
 
-        if (usuario != null) return Ok(usuario);
+        if (usuario != null) return Ok(UsuarioResponse.From(usuario));
         return BadRequest(new
         {
             resultado = "Nenhum Usuário logado"
         });
+    }
+
+    private static string NormalizarTipoUsuario(string? tipoUsuario)
+    {
+        if (Enum.TryParse<Usuario.PerfilUsuario>(tipoUsuario, ignoreCase: true, out var tipo))
+            return tipo.ToString();
+
+        return nameof(Usuario.PerfilUsuario.Comum);
     }
 }

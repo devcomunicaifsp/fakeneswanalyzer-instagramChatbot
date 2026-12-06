@@ -77,6 +77,8 @@ public class NoticiaController : ControllerBase
             noticiaVerificada!.Justificativa = analiseAtualizada.Justificativa;
             noticiaVerificada.snFalsa = analiseAtualizada.snFalsa;
             noticiaVerificada.snAnalizada = analiseAtualizada.snAnalizada;
+            noticiaVerificada.CategoriaId = analiseAtualizada.CategoriaId;
+            noticiaVerificada.CategoriaNome = analiseAtualizada.CategoriaNome;
         }
 
         await _context.SaveChangesAsync();
@@ -86,22 +88,29 @@ public class NoticiaController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetNoticias()
     {
-        var noticias = await _context.Noticia.ToListAsync();
+        var noticias = await _context.Noticia
+            .ToListAsync();
+        await PreencherNomesCategoriasAsync(noticias);
         return Ok(noticias);
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetNoticiaById(Guid id)
     {
-        var noticia = await _context.Noticia.FindAsync(id);
+        var noticia = await _context.Noticia
+            .FirstOrDefaultAsync(item => item.Id == id);
         if (noticia == null) return NotFound();
+        await PreencherNomesCategoriasAsync([noticia]);
         return Ok(noticia);
     }
 
     [HttpGet("verificar")]
     public async Task<ActionResult> GetNoticiasNaoVerificadas()
     {
-        var noticias = await _context.Noticia.Where(n => !n.Verificado).ToListAsync();
+        var noticias = await _context.Noticia
+            .Where(noticia => !noticia.Verificado)
+            .ToListAsync();
+        await PreencherNomesCategoriasAsync(noticias);
         return Ok(noticias);
     }
 
@@ -118,6 +127,16 @@ public class NoticiaController : ControllerBase
                 noticia.Id = Guid.NewGuid();
             if (string.IsNullOrWhiteSpace(noticia.Titulo))
                 noticia.Titulo = noticia.Conteudo[..Math.Min(noticia.Conteudo.Length, 255)];
+            if (noticia.CategoriaId is { } categoriaId)
+            {
+                var categorias = await _context.Categoria
+                    .AsNoTracking()
+                    .ToListAsync();
+                var categoria = categorias.FirstOrDefault(item => item.CategoriaId == categoriaId);
+                if (categoria is null)
+                    return BadRequest(new { erro = "A categoria informada não existe." });
+                noticia.CategoriaNome = categoria.Nome;
+            }
             noticia.Visualizacoes = 0;
             noticia.Verificado = false;
             noticia.VerdadeiroFinal = noticia.snFalsa.HasValue ? !noticia.snFalsa.Value : null;
@@ -148,11 +167,23 @@ public class NoticiaController : ControllerBase
             ? noticia.Conteudo[..Math.Min(noticia.Conteudo.Length, 255)]
             : noticia.Titulo;
         noticiaExistente.Justificativa = noticia.Justificativa;
+        if (noticia.CategoriaId is { } categoriaId)
+        {
+            var categorias = await _context.Categoria
+                .AsNoTracking()
+                .ToListAsync();
+            var categoria = categorias.FirstOrDefault(item => item.CategoriaId == categoriaId);
+            if (categoria is null)
+                return BadRequest(new { erro = "A categoria informada não existe." });
+            noticiaExistente.CategoriaId = categoriaId;
+            noticiaExistente.CategoriaNome = categoria.Nome;
+        }
         if (noticia.snFalsa.HasValue)
             noticiaExistente.VerdadeiroFinal = !noticia.snFalsa.Value;
         noticiaExistente.Verificado = noticia.snAnalizada == true;
         noticiaExistente.DataVerificacao = noticiaExistente.Verificado ? DateTime.UtcNow : null;
         await _context.SaveChangesAsync();
+        await PreencherNomesCategoriasAsync([noticiaExistente]);
         return Ok(noticiaExistente);
     }
 
@@ -164,5 +195,18 @@ public class NoticiaController : ControllerBase
         _context.Noticia.Remove(noticia);
         await _context.SaveChangesAsync();
         return NoContent();
+    }
+
+    private async Task PreencherNomesCategoriasAsync(
+        IReadOnlyCollection<Noticia> noticias)
+    {
+        var categorias = await _context.Categoria
+            .AsNoTracking()
+            .ToDictionaryAsync(categoria => categoria.CategoriaId, categoria => categoria.Nome);
+
+        foreach (var noticia in noticias)
+            if (noticia.CategoriaId is { } categoriaId &&
+                categorias.TryGetValue(categoriaId, out var nome))
+                noticia.CategoriaNome = nome;
     }
 }

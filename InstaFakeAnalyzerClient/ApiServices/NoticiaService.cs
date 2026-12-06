@@ -1,16 +1,13 @@
 ﻿using InstaFakeAnalyzerClient.Models;
-using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
-using Microsoft.Extensions.Configuration;
-
 
 namespace InstaFakeAnalyzerClient.ApiServices
 {
     public class NoticiaService
     {
         private readonly HttpClient _httpClient;
-        private string api = "noticia";
+        private const string Api = "noticia";
 
         public NoticiaService(HttpClient httpClient)
         {
@@ -19,64 +16,63 @@ namespace InstaFakeAnalyzerClient.ApiServices
 
         public async Task<Noticia> EnviarNoticiaAsync(Noticia noticia)
         {
-            var response = await _httpClient.PostAsJsonAsync(api, noticia);
-            if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadFromJsonAsync<Noticia>();
-                return result;
-            }
-            return null;
+            using var response = await _httpClient.PostAsJsonAsync(Api, noticia);
+            await EnsureSuccessAsync(response);
+            return await ReadRequiredAsync<Noticia>(response);
         }
 
         public async Task<bool> EnviarNoticiaDiretamenteAsync(Noticia noticia)
         {
-            var response = await _httpClient.PostAsJsonAsync($"{api}/direto", noticia);
-            return response.IsSuccessStatusCode;
-               
+            using var response = await _httpClient.PostAsJsonAsync($"{Api}/direto", noticia);
+            await EnsureSuccessAsync(response);
+            return true;
         }
 
         public async Task<Noticia> ObterNoticiaAsync(Guid id)
         {
-            var response = await _httpClient.GetAsync($"{api}/{id}");
-            if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadFromJsonAsync<Noticia>();
-                return result;
-            }
-            return null;
+            using var response = await _httpClient.GetAsync($"{Api}/{id}");
+            await EnsureSuccessAsync(response);
+            return await ReadRequiredAsync<Noticia>(response);
         }
 
         public async Task<List<Noticia>> ObterNoticiasAsync()
         {
-            var response = await _httpClient.GetAsync(api);
-            if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadFromJsonAsync<List<Noticia>>();
-                return result;
-            }
-            return null;
+            using var response = await _httpClient.GetAsync(Api);
+            await EnsureSuccessAsync(response);
+            return await ReadRequiredAsync<List<Noticia>>(response);
         }
 
         public async Task<List<Noticia>> ObterNoticiasParaVerificarAsync()
         {
-            var response = await _httpClient.GetAsync($"{api}/verificar");
-            if(response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadFromJsonAsync<List<Noticia>>();
-                return result;
-            }
-            return null;
+            using var response = await _httpClient.GetAsync($"{Api}/verificar");
+            await EnsureSuccessAsync(response);
+            return await ReadRequiredAsync<List<Noticia>>(response);
         }
 
         public async Task<Noticia> AtualizarNoticiaAsync(Noticia noticia)
         {
-            var response = await _httpClient.PutAsJsonAsync(api, noticia);
+            using var response = await _httpClient.PutAsJsonAsync(Api, noticia);
+            await EnsureSuccessAsync(response);
+            return await ReadRequiredAsync<Noticia>(response);
+        }
+
+        private static async Task EnsureSuccessAsync(HttpResponseMessage response)
+        {
             if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadFromJsonAsync<Noticia>();
-                return result;
-            }
-            return null;
+                return;
+
+            var details = await response.Content.ReadAsStringAsync();
+            throw new HttpRequestException(
+                $"A API de notícias retornou HTTP {(int)response.StatusCode}: {details}",
+                null,
+                response.StatusCode);
+        }
+
+        private static async Task<T> ReadRequiredAsync<T>(HttpResponseMessage response)
+        {
+            var result = await response.Content.ReadFromJsonAsync<T>();
+            return result ?? throw new InvalidOperationException(
+                "A API de notícias retornou uma resposta vazia ou inválida.");
         }
     }
 }

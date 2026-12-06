@@ -32,8 +32,8 @@ O projeto promove o uso de inteligência artificial aliada à curadoria humana p
 
 -   Exibe uma notícia aleatória ainda não verificada.
 -   Usuário Verificador pode:
-    -   Marcar como **"Fake News"** ou **"Verdad~~eira"**.
-    -   Inserir uma **justificativa** ou alterar~~ a da IA sobre o motivo da validação.
+    -   Marcar como **"Fake News"** ou **"Verdadeira"**.
+    -   Inserir uma **justificativa** ou alterar a da IA sobre o motivo da validação.
 -   Após salvar, uma nova notícia é carregada para continuar o processo.
 
 ### 🤖 Consulta à IA (Chatbot)

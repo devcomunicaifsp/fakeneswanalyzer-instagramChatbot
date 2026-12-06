@@ -25,8 +25,10 @@ public class Noticia
     [JsonIgnore]
     public string? Imagem { get; set; }
 
-    [JsonIgnore]
     public Guid? CategoriaId { get; set; }
+
+    [NotMapped]
+    public string? CategoriaNome { get; set; }
 
     [JsonIgnore]
     public string? HashConteudo { get; set; }

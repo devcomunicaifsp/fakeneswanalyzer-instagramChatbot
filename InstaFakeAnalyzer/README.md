@@ -97,12 +97,19 @@ de IA ainda use as chaves e cotas configuradas para Gemini/DeepSeek.
 ### Azure SQL e banco local de teste
 
 O esquema exportado do Azure é do SQL Server. A API mapeia as tabelas existentes `dbo.Noticia` e `dbo.Usuario`;
-as demais tabelas do sistema permanecem intactas e não são gerenciadas por esta API. Notícias usam GUID como ID,
+as tabelas existentes `dbo.Categoria` e `dbo.ConfiguracaoIA` também são consultadas/atualizadas pela API, e as
+demais tabelas do sistema permanecem intactas. Notícias usam GUID como ID,
 `texto` como conteúdo, `verdadeiro_ia` como classificação da IA e `verdadeiro_final`/`verificado` para a revisão
-humana. O campo legado `NomeUsuario` da API é armazenado na coluna `email`.
+humana. A categoria é persistida em `Noticia.categoria_id`, vinculada a `Categoria.categoria_id`. No fluxo do
+webhook/chatbot, a IA escolhe somente entre os nomes retornados de `Categoria`; se não houver categoria cadastrada
+ou nenhuma corresponder à resposta da IA, a notícia fica sem categoria. O cadastro manual permite selecionar uma
+categoria existente, e `GET /api/categoria` fornece as opções ao Client. Usuários usam GUID como ID, `nome_completo`,
+`email`, `senha` e os demais campos da tabela Azure; o login
+recebe o email, normalizado sem diferenciar maiúsculas de minúsculas.
 
 O arquivo `appsettings.json` usa um SQLite de teste separado (`fakenews-azure-test.db`), criado automaticamente
-com as tabelas e colunas consumidas pela API. O banco anterior `fakenews.db` não é apagado nem migrado.
+com as tabelas e colunas consumidas pela API, incluindo `Categoria`. Para testar a categorização localmente, insira
+categorias na tabela SQLite `Categoria`. O banco anterior `fakenews.db` não é apagado nem migrado.
 
 Para apontar a API para o Azure SQL, configure no ambiente:
 
@@ -127,3 +134,14 @@ esquema do arquivo exportado não contém uma coluna de data de cadastro da not�
 **Ainda não está pronta para operação confiável no Cloud Run:** fila e deduplicação do webhook continuam em memória,
 e são perdidas em reinícios/escala para múltiplas instâncias. Antes da publicação, devem ser persistidas no banco
 ou movidas para um serviço de fila durável.
+
+### Seleção de provedores de IA
+
+A ordem do provedor principal e do fallback é salva na tabela `ConfiguracaoIA` do banco compartilhado e consultada
+para cada análise. A API cria essa tabela se ainda não existir; a identidade SQL configurada precisa ter permissão
+para criá-la na primeira inicialização. Para alteração manual, a tabela contém um único registro (`Id = 1`).
+
+O endpoint `PUT /api/configuracao-ia` exige `AI_CONFIG_KEY` configurada **somente na API**. O administrador informa
+essa chave na tela do Client ao salvar; ela não deve ser embutida no aplicativo nem armazenada em `appsettings.json`.
+Use um valor aleatório forte, restrinja o acesso à tela de configuração a administradores e use HTTPS fora do
+desenvolvimento local. Não exponha a chave em logs ou capturas de tela.

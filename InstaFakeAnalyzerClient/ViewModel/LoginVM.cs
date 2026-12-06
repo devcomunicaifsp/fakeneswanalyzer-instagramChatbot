@@ -19,14 +19,14 @@ namespace InstaFakeAnalyzerClient.ViewModel
         public event Action? RequestClose;
         public RelayCommand LoginCommand { get; }
         private readonly AuthService _authService;
-        private string _usuario;
-        public string NomeUsuario
+        private string _email = "";
+        public string Email
         {
-            get { return _usuario; }
+            get { return _email; }
             set
             {
-                _usuario = value;
-                OnPropertyChanged(nameof(NomeUsuario));
+                _email = value;
+                OnPropertyChanged(nameof(Email));
             }
         }
         private string _senha;
@@ -48,10 +48,10 @@ namespace InstaFakeAnalyzerClient.ViewModel
 
         private async Task LoginAsync()
         {
-            Usuario usuario = new Usuario() 
+            Usuario usuario = new Usuario()
             {
-                NomeUsuario = NomeUsuario, 
-                Senha = Senha 
+                Email = Email,
+                Senha = Senha
             };
             try
             {

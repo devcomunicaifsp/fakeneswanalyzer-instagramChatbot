@@ -22,7 +22,11 @@ namespace InstaFakeAnalyzerClient.ApiServices
         public async Task<bool> FazerLoginAsync(Usuario usuario)
         {
             var api = "usuario/login";
-            var response = await _httpClient.PostAsJsonAsync(api, usuario);
+            var response = await _httpClient.PostAsJsonAsync(api, new
+            {
+                usuario.Email,
+                usuario.Senha
+            });
             return response.IsSuccessStatusCode;
         }
 

@@ -30,7 +30,14 @@ namespace InstaFakeAnalyzerClient.ApiServices
         {
             try
             {
-                await _httpClient.PostAsJsonAsync("usuario/cadastrar", usuario);
+                var response = await _httpClient.PostAsJsonAsync("usuario/cadastrar", new
+                {
+                    usuario.NomeCompleto,
+                    usuario.Email,
+                    usuario.Senha,
+                    usuario.TipoUsuario
+                });
+                response.EnsureSuccessStatusCode();
             }
             catch(Exception ex)
             {

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="CMakeProjectFlavorService">
+    <option name="flavorId" value="CMakePlainProjectFlavor" />
+  </component>
+  <component name="CMakeSettings">
+    <configurations />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="40174c9b-14ec-41e9-9e0f-bc530163f764" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Controllers/NoticiaController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Controllers/NoticiaController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Controllers/UsuarioController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Controllers/UsuarioController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/DTOs/AnaliseResultado.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/DTOs/AnaliseResultado.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Data/AppDbContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Data/AppDbContext.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Models/Noticia.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Models/Noticia.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Models/Usuario.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Models/Usuario.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Program.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/Analizadores/DeepSeekAnalyzer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/Analizadores/DeepSeekAnalyzer.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/Analizadores/GeminiAnalyzer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/Analizadores/GeminiAnalyzer.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/Analizadores/OpenAiAnalyzer.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/FailoverNoticiaAnalyzer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/FailoverNoticiaAnalyzer.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/Interfaces/INoticiaAnalyzer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/Interfaces/INoticiaAnalyzer.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/NoticiasService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Services/NoticiasService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/Utils/MD5.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/Utils/MD5.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzer/fakenews.db" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzer/fakenews.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ApiServices/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ApiServices/AuthService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ApiServices/NoticiaService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ApiServices/NoticiaService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ApiServices/UsuarioService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ApiServices/UsuarioService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/App.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/App.xaml.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/Models/Noticia.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/Models/Noticia.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/Models/Usuario.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/Models/Usuario.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewCadastroUsuario.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewCadastroUsuario.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewDashboard.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewDashboard.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewInserirNoticia.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewInserirNoticia.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewLogin.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewLogin.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewVerificarNoticias.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/View/ViewVerificarNoticias.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/CadastroVM.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/CadastroVM.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/ChatBotVM.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/ChatBotVM.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/DashboardVM.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/DashboardVM.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/InserirNoticiaVM.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/InserirNoticiaVM.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/LoginVM.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/LoginVM.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/VerificarNoticiasVM.cs" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/ViewModel/VerificarNoticiasVM.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/InstaFakeAnalyzerClient/appsettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/InstaFakeAnalyzerClient/appsettings.json" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;satori-sj&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/CaiooBassio/FakeAnalyzer&quot;,
+    &quot;accountId&quot;: &quot;7ce5a80b-edfa-4d9c-95a6-75d0ccd34517&quot;
+  }
+}</component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/InstaFakeAnalyzer/Program.cs" root0="SKIP_HIGHLIGHTING" />
+  </component>
+  <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 0
+}</component>
+  <component name="ProjectId" id="3N7F9ojxP79cCUuEgLbfixhdVbQ" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "master",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.lookFeel",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="40174c9b-14ec-41e9-9e0f-bc530163f764" name="Changes" comment="" />
+      <created>1796590055214</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796590055214</updated>
+      <workItem from="1796590067273" duration="123000" />
+      <workItem from="1796590225027" duration="1090000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
+  <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
+  <component name="VcsManagerConfiguration">
+    <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.OperationCanceledException" breakIfHandledByOtherCode="false" displayValue="System.OperationCanceledException" />
+          <option name="timeStamp" value="1" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.Tasks.TaskCanceledException" breakIfHandledByOtherCode="false" displayValue="System.Threading.Tasks.TaskCanceledException" />
+          <option name="timeStamp" value="2" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.ThreadAbortException" breakIfHandledByOtherCode="false" displayValue="System.Threading.ThreadAbortException" />
+          <option name="timeStamp" value="3" />
+        </breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>

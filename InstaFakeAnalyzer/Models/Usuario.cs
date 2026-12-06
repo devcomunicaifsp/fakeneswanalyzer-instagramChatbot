@@ -1,33 +1,23 @@
-using System.Text.Json.Serialization;
-
 namespace InstaFakeAnalyzer.Models;
 
 public class Usuario
 {
-    public enum TipoUsuario
+    public enum PerfilUsuario
     {
         Administrador = 1,
         Verificador = 2,
         Comum = 3
     }
 
-    public Guid Id { get; set; }
-    public string? Nome { get; set; }
-    public string NomeUsuario { get; set; } = string.Empty;
+    public Guid UsuarioId { get; set; }
+    public string NomeCompleto { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
     public string Senha { get; set; } = string.Empty;
-    public DateTime DataCadastro { get; set; }
-    public TipoUsuario? tipoUsuario { get; set; }
-    public bool? snAtivo { get; set; } = true;
-
-    [JsonIgnore]
     public string? FotoPerfil { get; set; }
-
-    [JsonIgnore]
     public Guid? UfId { get; set; }
-
-    [JsonIgnore]
+    public string TipoUsuario { get; set; } = nameof(PerfilUsuario.Comum);
     public int ScoreContribuidor { get; set; }
-
-    [JsonIgnore]
+    public bool Ativo { get; set; } = true;
+    public DateTime DataCadastro { get; set; }
     public DateTime? DataAtualizacao { get; set; }
 }

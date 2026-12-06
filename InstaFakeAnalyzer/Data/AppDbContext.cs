@@ -10,7 +10,9 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<Noticia> Noticia { get; set; }
+    public DbSet<Categoria> Categoria { get; set; }
     public DbSet<Usuario> Usuario { get; set; }
+    public DbSet<ConfiguracaoIARecord> ConfiguracoesIA { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,22 +44,44 @@ public class AppDbContext : DbContext
             entity.Property(n => n.Embedding).HasColumnName("embedding");
         });
 
+        modelBuilder.Entity<Categoria>(entity =>
+        {
+            entity.ToTable("Categoria", schema);
+            entity.HasKey(c => c.CategoriaId);
+            entity.Property(c => c.CategoriaId)
+                .HasColumnName("categoria_id")
+                .ValueGeneratedNever();
+            entity.Property(c => c.Nome)
+                .HasColumnName("nome")
+                .HasMaxLength(100)
+                .IsRequired();
+        });
+
         modelBuilder.Entity<Usuario>(entity =>
         {
             entity.ToTable("Usuario", schema);
-            entity.HasKey(u => u.Id);
-            entity.Property(u => u.Id).HasColumnName("usuario_id").ValueGeneratedNever();
-            entity.Property(u => u.Nome).HasColumnName("nome_completo").HasMaxLength(200).IsRequired();
-            entity.Property(u => u.NomeUsuario).HasColumnName("email").HasMaxLength(255).IsRequired();
+            entity.HasKey(u => u.UsuarioId);
+            entity.Property(u => u.UsuarioId).HasColumnName("usuario_id").ValueGeneratedNever();
+            entity.Property(u => u.NomeCompleto).HasColumnName("nome_completo").HasMaxLength(200).IsRequired();
+            entity.Property(u => u.Email).HasColumnName("email").HasMaxLength(255).IsRequired();
             entity.Property(u => u.Senha).HasColumnName("senha").HasMaxLength(500).IsRequired();
             entity.Property(u => u.FotoPerfil).HasColumnName("foto_perfil").HasMaxLength(500);
             entity.Property(u => u.UfId).HasColumnName("uf_id");
-            entity.Property(u => u.tipoUsuario).HasColumnName("tipo_usuario")
-                .HasConversion<string>().HasMaxLength(50).IsRequired();
+            entity.Property(u => u.TipoUsuario).HasColumnName("tipo_usuario")
+                .HasMaxLength(50).IsRequired();
             entity.Property(u => u.ScoreContribuidor).HasColumnName("score_contribuidor").IsRequired();
-            entity.Property(u => u.snAtivo).HasColumnName("ativo").IsRequired();
+            entity.Property(u => u.Ativo).HasColumnName("ativo").IsRequired();
             entity.Property(u => u.DataCadastro).HasColumnName("data_cadastro").IsRequired();
             entity.Property(u => u.DataAtualizacao).HasColumnName("data_atualizacao");
+        });
+
+        modelBuilder.Entity<ConfiguracaoIARecord>(entity =>
+        {
+            entity.ToTable("ConfiguracaoIA", schema);
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Id).ValueGeneratedNever();
+            entity.Property(c => c.ProvedorPrincipal).HasMaxLength(20).IsRequired();
+            entity.Property(c => c.ProvedorReserva).HasMaxLength(20);
         });
     }
 }

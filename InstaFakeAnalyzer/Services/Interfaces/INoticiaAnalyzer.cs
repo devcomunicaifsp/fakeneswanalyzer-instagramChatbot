@@ -4,5 +4,7 @@ namespace InstaFakeAnalyzer.Services.Interfaces;
 
 public interface INoticiaAnalyzer
 {
-    Task<AnaliseResultado> AnalisarAsync(string texto);
+    Task<AnaliseResultado> AnalisarAsync(
+        string texto,
+        IReadOnlyList<string>? categoriasDisponiveis = null);
 }

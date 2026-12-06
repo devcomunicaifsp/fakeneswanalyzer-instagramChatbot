@@ -2,19 +2,23 @@
 {
     public class Usuario
     {
-        public enum TipoUsuario
+        public enum PerfilUsuario
         {
             Administrador = 1,
             Verificador = 2,
             Comum = 3
         }
 
-        public Guid Id { get; set; }
-        public string Nome { get; set; }
-        public string NomeUsuario { get; set; }
-        public string Senha { get; set; }
+        public Guid UsuarioId { get; set; }
+        public string NomeCompleto { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Senha { get; set; } = string.Empty;
+        public string? FotoPerfil { get; set; }
+        public Guid? UfId { get; set; }
+        public string TipoUsuario { get; set; } = nameof(PerfilUsuario.Comum);
+        public int ScoreContribuidor { get; set; }
+        public bool Ativo { get; set; }
         public DateTime DataCadastro { get; set; }
-        public TipoUsuario tipoUsuario { get; set; }
-        public bool? snAtivo { get; set; }
+        public DateTime? DataAtualizacao { get; set; }
     }
 }

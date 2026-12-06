@@ -41,6 +41,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<ConfiguracaoIAStore>();
 builder.Services.AddSingleton<InstagramMessageDeduplicator>();
 builder.Services.AddSingleton<InstagramMessageQueue>();
 builder.Services.AddHostedService(serviceProvider =>
@@ -74,27 +75,17 @@ builder.Services.AddHttpClient<IClaimResearcher, BraveSearchClaimResearcher>(cli
 });
 builder.Services.AddScoped<INoticiaAnalyzer>(serviceProvider =>
 {
-    var primaryProvider = builder.Configuration["AI:Provider"] ?? "DeepSeek";
-    var fallbackProviders = builder.Configuration
-        .GetSection("AI:FallbackProviders")
-        .Get<string[]>() ?? [];
-    var providerNames = new[] { primaryProvider }.Concat(fallbackProviders)
-        .Select(name => name.Trim())
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .ToArray();
-
-    var providers = providerNames.Select(name => name.ToUpperInvariant() switch
+    var providers = new[]
     {
-        "DEEPSEEK" => (Name: name, Analyzer: (INoticiaAnalyzer)serviceProvider.GetRequiredService<DeepSeekAnalyzer>()),
-        "GEMINI" => (Name: name, Analyzer: (INoticiaAnalyzer)serviceProvider.GetRequiredService<GeminiAnalyzer>()),
-        _ => throw new InvalidOperationException(
-            $"Provedor de IA '{name}' não reconhecido. Use 'DeepSeek' ou 'Gemini'.")
-    });
+        (Name: "DeepSeek", Analyzer: (INoticiaAnalyzer)serviceProvider.GetRequiredService<DeepSeekAnalyzer>()),
+        (Name: "Gemini", Analyzer: (INoticiaAnalyzer)serviceProvider.GetRequiredService<GeminiAnalyzer>())
+    };
 
     return new FailoverNoticiaAnalyzer(
         providers,
         serviceProvider.GetRequiredService<ILogger<FailoverNoticiaAnalyzer>>(),
-        serviceProvider.GetRequiredService<IClaimResearcher>());
+        serviceProvider.GetRequiredService<IClaimResearcher>(),
+        serviceProvider.GetRequiredService<ConfiguracaoIAStore>());
 });
 
 builder.Services.AddScoped<NoticiasService>();
@@ -117,11 +108,71 @@ using (var scope = app.Services.CreateScope())
     var isSqlServer =
         databaseProvider.Equals("sqlserver", StringComparison.OrdinalIgnoreCase) ||
         databaseProvider.Equals("azuresql", StringComparison.OrdinalIgnoreCase);
-    if (isSqlServer && !await db.Database.CanConnectAsync())
-        throw new InvalidOperationException(
-            $"Não foi possível conectar ao banco configurado pelo provedor '{databaseProvider}'.");
+    if (isSqlServer)
+    {
+        await db.Database.OpenConnectionAsync();
+        await db.Database.CloseConnectionAsync();
+    }
     if (!isSqlServer)
         db.Database.EnsureCreated();
+
+    var configurationTableSql = databaseProvider.ToLowerInvariant() switch
+    {
+        "sqlite" => """
+            CREATE TABLE IF NOT EXISTS "Categoria" (
+                "categoria_id" TEXT NOT NULL CONSTRAINT "PK_Categoria" PRIMARY KEY,
+                "nome" TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS "ConfiguracaoIA" (
+                "Id" INTEGER NOT NULL CONSTRAINT "PK_ConfiguracaoIA" PRIMARY KEY,
+                "ProvedorPrincipal" TEXT NOT NULL,
+                "ProvedorReserva" TEXT NULL
+            );
+            """,
+        "sqlserver" or "azuresql" => """
+            IF OBJECT_ID(N'[dbo].[Categoria]', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [dbo].[Categoria] (
+                    [categoria_id] uniqueidentifier NOT NULL CONSTRAINT [PK_Categoria] PRIMARY KEY,
+                    [nome] nvarchar(100) NOT NULL
+                );
+            END
+            IF OBJECT_ID(N'[dbo].[ConfiguracaoIA]', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [dbo].[ConfiguracaoIA] (
+                    [Id] int NOT NULL CONSTRAINT [PK_ConfiguracaoIA] PRIMARY KEY,
+                    [ProvedorPrincipal] nvarchar(20) NOT NULL,
+                    [ProvedorReserva] nvarchar(20) NULL
+                );
+            END
+            """,
+        "postgres" or "postgresql" => """
+            CREATE TABLE IF NOT EXISTS "Categoria" (
+                "categoria_id" uuid PRIMARY KEY,
+                "nome" varchar(100) NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS "ConfiguracaoIA" (
+                "Id" integer PRIMARY KEY,
+                "ProvedorPrincipal" varchar(20) NOT NULL,
+                "ProvedorReserva" varchar(20) NULL
+            );
+            """,
+        "mysql" => """
+            CREATE TABLE IF NOT EXISTS `Categoria` (
+                `categoria_id` char(36) NOT NULL PRIMARY KEY,
+                `nome` varchar(100) NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS `ConfiguracaoIA` (
+                `Id` int NOT NULL PRIMARY KEY,
+                `ProvedorPrincipal` varchar(20) NOT NULL,
+                `ProvedorReserva` varchar(20) NULL
+            );
+            """,
+        _ => throw new InvalidOperationException(
+            $"Provedor de banco '{databaseProvider}' não reconhecido.")
+    };
+
+    await db.Database.ExecuteSqlRawAsync(configurationTableSql);
 }
 
 app.UseCors("AllowAll");

@@ -10,30 +10,50 @@ public sealed class FailoverNoticiaAnalyzer : INoticiaAnalyzer
     private readonly (string Name, INoticiaAnalyzer Analyzer)[] _providers;
     private readonly ILogger<FailoverNoticiaAnalyzer> _logger;
     private readonly IClaimResearcher _claimResearcher;
+    private readonly ConfiguracaoIAStore _configurationStore;
 
     public FailoverNoticiaAnalyzer(
         IEnumerable<(string Name, INoticiaAnalyzer Analyzer)> providers,
         ILogger<FailoverNoticiaAnalyzer> logger,
-        IClaimResearcher claimResearcher)
+        IClaimResearcher claimResearcher,
+        ConfiguracaoIAStore configurationStore)
     {
         _providers = providers.ToArray();
         _logger = logger;
         _claimResearcher = claimResearcher;
+        _configurationStore = configurationStore;
 
         if (_providers.Length == 0)
             throw new InvalidOperationException("Nenhum provedor de IA foi configurado.");
     }
 
-    public async Task<AnaliseResultado> AnalisarAsync(string texto)
+    public async Task<AnaliseResultado> AnalisarAsync(
+        string texto,
+        IReadOnlyList<string>? categoriasDisponiveis = null)
     {
+        var ordemConfigurada = await _configurationStore.ObterOrdemAsync();
+        var provedoresPorNome = _providers.ToDictionary(
+            provider => provider.Name,
+            provider => provider.Analyzer,
+            StringComparer.OrdinalIgnoreCase);
+        var provedoresAtivos = ordemConfigurada.ProvedorReserva is { } reserva
+            ? new[] { ordemConfigurada.ProvedorPrincipal, reserva }
+            : new[] { ordemConfigurada.ProvedorPrincipal };
+        var providers = provedoresAtivos
+            .Select(name => provedoresPorNome.TryGetValue(name, out var analyzer)
+                ? (Name: name, Analyzer: analyzer)
+                : throw new InvalidOperationException(
+                    $"Provedor de IA '{name}' não está registrado."))
+            .ToArray();
+
         var analysisInput = await BuildResearchContextAsync(texto);
 
-        for (var index = 0; index < _providers.Length; index++)
+        for (var index = 0; index < providers.Length; index++)
         {
-            var (name, analyzer) = _providers[index];
+            var (name, analyzer) = providers[index];
             try
             {
-                var result = await analyzer.AnalisarAsync(analysisInput);
+                var result = await analyzer.AnalisarAsync(analysisInput, categoriasDisponiveis);
                 if (result == null || string.IsNullOrWhiteSpace(result.Text) || result.Fake == null)
                     throw new ProviderResponseException(
                         $"O provedor {name} retornou uma análise incompleta.");
@@ -45,7 +65,7 @@ public sealed class FailoverNoticiaAnalyzer : INoticiaAnalyzer
             }
             catch (Exception ex) when (IsProviderFailure(ex))
             {
-                if (index == _providers.Length - 1)
+                if (index == providers.Length - 1)
                 {
                     _logger.LogError(ex, "Todos os provedores de IA configurados falharam.");
                     throw;
@@ -55,7 +75,7 @@ public sealed class FailoverNoticiaAnalyzer : INoticiaAnalyzer
                     "Provedor de IA {Provider} indisponível ({Reason}); tentando {FallbackProvider}.",
                     name,
                     ex.GetType().Name,
-                    _providers[index + 1].Name);
+                    providers[index + 1].Name);
             }
         }
 

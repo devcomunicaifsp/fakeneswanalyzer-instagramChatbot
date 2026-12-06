@@ -34,6 +34,10 @@ namespace InstaFakeAnalyzerClient
             {
                 client.BaseAddress = new Uri(config["Urls:ApiUrl"]);
             });
+            services.AddHttpClient<CategoriaService>(client =>
+            {
+                client.BaseAddress = new Uri(config["Urls:ApiUrl"]!);
+            });
             services.AddHttpClient<AuthService>(client =>
             {
                 client.BaseAddress = new Uri(config["Urls:ApiUrl"]);
@@ -42,6 +46,11 @@ namespace InstaFakeAnalyzerClient
             {
                 client.BaseAddress = new Uri(config["Urls:ApiUrl"]);
             });
+            services.AddHttpClient<ConfiguracaoIAService>(client =>
+            {
+                client.BaseAddress = new Uri(config["Urls:ApiUrl"]!);
+            });
+
             // Registrar janelas/telas
             services.AddTransient<ViewDashboard>();
             services.AddTransient<ViewLogin>();
@@ -49,6 +58,8 @@ namespace InstaFakeAnalyzerClient
             services.AddTransient<ViewCadastroUsuario>();
             services.AddTransient<ViewChatbot>();
             services.AddTransient<ViewInserirNoticia>();
+            services.AddTransient<ViewConfiguracaoIA>();
+
             // Registrar ViewModels
             services.AddTransient<CadastroVM>();
             services.AddTransient<LoginVM>();
@@ -56,6 +67,7 @@ namespace InstaFakeAnalyzerClient
             services.AddTransient<VerificarNoticiasVM>();
             services.AddTransient<InserirNoticiaVM>();
             services.AddTransient<ChatBotVM>();
+            services.AddTransient<ConfiguracaoIAVM>();
 
             // Criar o ServiceProvider
             ServiceProvider = services.BuildServiceProvider();
@@ -65,5 +77,4 @@ namespace InstaFakeAnalyzerClient
             loginWindow.Show();
         }
     }
-
 }

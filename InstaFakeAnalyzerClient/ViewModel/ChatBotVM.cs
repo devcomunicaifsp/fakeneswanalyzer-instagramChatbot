@@ -16,10 +16,10 @@ namespace InstaFakeAnalyzerClient.ViewModel
 {
     public class ChatBotVM : INotifyPropertyChanged
     {
-        public Action RequestClose { get; internal set; }
+        public Action? RequestClose { get; internal set; }
         private readonly NoticiaService _noticiaService;
 
-        private string _noticiaInput;
+        private string _noticiaInput = "";
         public string NoticiaInput
         {
             get => _noticiaInput;
@@ -33,7 +33,7 @@ namespace InstaFakeAnalyzerClient.ViewModel
             }
         }
 
-        private string _respostaIA;
+        private string _respostaIA = "";
         public string RespostaIA
         {
             get => _respostaIA;
@@ -58,10 +58,7 @@ namespace InstaFakeAnalyzerClient.ViewModel
             }
         }
 
-        private Noticia _noticiaRetornada;
-
         public ICommand EnviarCommand { get; }
-        public ICommand SalvarCommand { get; }
         public ICommand VoltarCommand { get; }
 
         public ChatBotVM(NoticiaService noticiaService)
@@ -79,22 +76,25 @@ namespace InstaFakeAnalyzerClient.ViewModel
             if (!CanEnviar)
             {
                 MessageBox.Show("Por favor, insira uma notícia para enviar.", "Erro", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
             try
             {
                 IsLoading = true;
                 RespostaIA = "Aguarde, estamos processando sua solicitação...";
-                _noticiaRetornada = await _noticiaService.EnviarNoticiaAsync(new Noticia { Conteudo = NoticiaInput });
+                var noticiaRetornada = await _noticiaService.EnviarNoticiaAsync(new Noticia { Conteudo = NoticiaInput });
 
-                if (_noticiaRetornada != null)
+                var classificacao = noticiaRetornada.snFalsa switch
                 {
-                    RespostaIA = $"Justificativa: {_noticiaRetornada.Justificativa}\n" +
-                                $"Fake News? {((bool)_noticiaRetornada.snFalsa ? "Sim" : "Não")}\n";
-                }
-                else
-                {
-                    RespostaIA = "Resposta da IA inválida.";
-                }
+                    true => "Sim",
+                    false => "Não",
+                    null => "Não foi possível determinar"
+                };
+                RespostaIA = $"Justificativa: {noticiaRetornada.Justificativa}\n" +
+                            $"Fake News? {classificacao}\n" +
+                            (string.IsNullOrWhiteSpace(noticiaRetornada.CategoriaNome)
+                                ? ""
+                                : $"Categoria: {noticiaRetornada.CategoriaNome}\n");
             }
             catch (Exception ex)
             {
@@ -111,10 +111,10 @@ namespace InstaFakeAnalyzerClient.ViewModel
         {
             var telaDashboard = App.ServiceProvider.GetRequiredService<ViewDashboard>();
             telaDashboard.Show();
-            RequestClose.Invoke();
+            RequestClose?.Invoke();
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }

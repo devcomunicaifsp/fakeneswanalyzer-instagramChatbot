@@ -32,20 +32,6 @@ namespace InstaFakeAnalyzerClient.ViewModel
             }
         }
 
-        private string _nomeUsuario = "";
-        public string NomeUsuario
-        {
-            get => _nomeUsuario;
-            set
-            {
-                if (_nomeUsuario != value)
-                {
-                    _nomeUsuario = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
         private string _email = "";
         public string Email
         {
@@ -74,10 +60,10 @@ namespace InstaFakeAnalyzerClient.ViewModel
             }
         }
 
-        public List<Usuario.TipoUsuario> TiposUsuario { get; }
+        public List<Usuario.PerfilUsuario> TiposUsuario { get; }
 
-        private Usuario.TipoUsuario? _tipoUsuarioSelecionado;
-        public Usuario.TipoUsuario? TipoUsuarioSelecionado
+        private Usuario.PerfilUsuario? _tipoUsuarioSelecionado;
+        public Usuario.PerfilUsuario? TipoUsuarioSelecionado
         {
             get => _tipoUsuarioSelecionado;
             set
@@ -100,8 +86,8 @@ namespace InstaFakeAnalyzerClient.ViewModel
         {
             _usuarioService = usuarioService;
 
-            TiposUsuario = Enum.GetValues(typeof(Usuario.TipoUsuario))
-                               .Cast<Usuario.TipoUsuario>()
+            TiposUsuario = Enum.GetValues(typeof(Usuario.PerfilUsuario))
+                               .Cast<Usuario.PerfilUsuario>()
                                .ToList();
             TipoUsuarioSelecionado = TiposUsuario.FirstOrDefault();
 
@@ -117,8 +103,8 @@ namespace InstaFakeAnalyzerClient.ViewModel
                 if (string.IsNullOrEmpty(Nome))
                     erro += "Nome não pode ser vazio! ";
 
-                if (string.IsNullOrEmpty(NomeUsuario))
-                    erro += "Nome de Usuário não pode ser vazio! ";
+                if (string.IsNullOrWhiteSpace(Email))
+                    erro += "Email não pode ser vazio! ";
 
                 if (string.IsNullOrEmpty(Senha))
                     erro += "Senha não pode ser vazio! ";
@@ -132,11 +118,11 @@ namespace InstaFakeAnalyzerClient.ViewModel
 
                 var usuario = new Usuario
                 {
-                    Nome = Nome,
-                    NomeUsuario = NomeUsuario,
+                    NomeCompleto = Nome,
+                    Email = Email,
                     Senha = Senha,
                     DataCadastro = DateTime.Now,
-                    tipoUsuario = TipoUsuarioSelecionado ?? Usuario.TipoUsuario.Comum
+                    TipoUsuario = (TipoUsuarioSelecionado ?? Usuario.PerfilUsuario.Comum).ToString()
                 };
 
                 await _usuarioService.CadastrarUsuario(usuario);

@@ -3,7 +3,6 @@ using InstaFakeAnalyzerClient.ApiServices;
 using InstaFakeAnalyzerClient.Models;
 using InstaFakeAnalyzerClient.View;
 using Microsoft.Extensions.DependencyInjection;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -14,10 +13,10 @@ namespace InstaFakeAnalyzerClient.ViewModel
     public class VerificarNoticiasVM : INotifyPropertyChanged
     {
         private readonly NoticiaService _noticiaService;
-        private List<Noticia> _filaNoticias;
-        private Noticia _noticiaSelecionada;
+        private List<Noticia> _filaNoticias = new();
+        private Noticia? _noticiaSelecionada;
 
-        public Noticia NoticiaSelecionada
+        public Noticia? NoticiaSelecionada
         {
             get => _noticiaSelecionada;
             set { _noticiaSelecionada = value; OnPropertyChanged(); }
@@ -39,13 +38,26 @@ namespace InstaFakeAnalyzerClient.ViewModel
         private void Voltar()
         {
             var telaDashboard = App.ServiceProvider.GetService<ViewDashboard>();
-            telaDashboard.Show();
-            RequestClose.Invoke();
+            telaDashboard?.Show();
+            RequestClose?.Invoke();
         }
+
         private async Task CarregarFilaAsync()
         {
-            _filaNoticias = await _noticiaService.ObterNoticiasParaVerificarAsync();
-            CarregarProximaNoticia();
+            try
+            {
+                _filaNoticias = await _noticiaService.ObterNoticiasParaVerificarAsync();
+                CarregarProximaNoticia();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Não foi possível carregar as notícias para verificação. {ex.Message}",
+                    "Erro",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                Voltar();
+            }
         }
 
         private void CarregarProximaNoticia()
@@ -59,22 +71,36 @@ namespace InstaFakeAnalyzerClient.ViewModel
             }
             else
             {
-                MessageBox.Show("Todas as notícias já foram analisadas!", "Fim", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show("Não há notícias pendentes de verificação.", "Fila vazia", MessageBoxButton.OK, MessageBoxImage.Information);
                 Voltar();
             }
         }
 
         private async Task SalvarAsync()
         {
-            NoticiaSelecionada.snAnalizada = true;
-            await _noticiaService.AtualizarNoticiaAsync(NoticiaSelecionada);
-            CarregarProximaNoticia();
+            if (NoticiaSelecionada is null)
+                return;
+
+            try
+            {
+                NoticiaSelecionada.snAnalizada = true;
+                await _noticiaService.AtualizarNoticiaAsync(NoticiaSelecionada);
+                CarregarProximaNoticia();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Não foi possível salvar a verificação. {ex.Message}",
+                    "Erro",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
         }
 
         public event Action? RequestClose;
 
-        public event PropertyChangedEventHandler PropertyChanged;
-        private void OnPropertyChanged([CallerMemberName] string name = null) =>
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 

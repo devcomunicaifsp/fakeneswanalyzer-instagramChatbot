@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace InstaFakeAnalyzerClient.Utils;
+namespace InstaFakeAnalyzer.Utils;
 
 public class MD5
 {
