@@ -10,13 +10,15 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 
-public class InserirNoticiaVM : INotifyPropertyChanged
+namespace InstaFakeAnalyzerClient.ViewModel
 {
-    public event Action? RequestClose;
-    private readonly NoticiaService _noticiaService;
-    private readonly CategoriaService _categoriaService;
-    public RelayCommand SalvarCommand { get; }
-    public RelayCommand VoltarCommand { get; }
+    public class InserirNoticiaVM : INotifyPropertyChanged
+    {
+        public event Action? RequestClose;
+        private readonly NoticiaService _noticiaService;
+        private readonly CategoriaService _categoriaService;
+        public RelayCommand SalvarCommand { get; }
+        public RelayCommand VoltarCommand { get; }
 
 
     public InserirNoticiaVM(NoticiaService noticiaService, CategoriaService categoriaService)
@@ -126,4 +128,5 @@ public class InserirNoticiaVM : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
 }
