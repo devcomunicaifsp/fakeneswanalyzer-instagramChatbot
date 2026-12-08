@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: ./InstaFakeAnalyzer
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      DatabaseProvider: ${DatabaseProvider:-SqlServer}
+      ConnectionStrings__DefaultConnection: ${ConnectionStrings__DefaultConnection:?Set the database connection string}
+      Urls__ApiUrl: http://localhost:8080/api/
+      AI__Provider: ${AI__Provider:-Gemini}
+      AI__FallbackProviders__0: ${AI__FallbackProviders__0:-DeepSeek}
+      AI__Gemini__ApiKey: ${AI__Gemini__ApiKey:?Set the Gemini API key}
+      AI__DeepSeek__ApiKey: ${AI__DeepSeek__ApiKey:?Set the DeepSeek API key}
+      AI__Research__ApiKey: ${AI__Research__ApiKey:?Set the Brave Search API key}
+      Facebook__AccessToken: ${Facebook__AccessToken:?Set the Instagram access token}
+      Facebook__VerifyToken: ${Facebook__VerifyToken:?Set the Instagram webhook verify token}
+      AI_CONFIG_KEY: ${AI_CONFIG_KEY:-}
