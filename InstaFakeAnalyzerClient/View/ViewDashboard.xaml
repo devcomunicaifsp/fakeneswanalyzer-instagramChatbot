@@ -1,4 +1,4 @@
-﻿<Window
+<Window
     x:Class="InstaFakeAnalyzerClient.View.ViewDashboard"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -9,7 +9,8 @@
     Background="#F4F0E7"
     FontFamily="Georgia"
     FontSize="14"
-    ResizeMode="NoResize"
+    ResizeMode="CanResize"
+    WindowState="Maximized"
     WindowStartupLocation="CenterScreen"
     WindowStyle="SingleBorderWindow">
 
@@ -155,7 +156,7 @@
                 Command="{Binding CadastrarCommand}"
                 Content="Cadastrar Usuário"
                 Visibility="{Binding CadastrarVisibility}"/>
-            
+
             <!-- Verificar notícias -->
             <Button
                 Style="{StaticResource BotaoPrincipal}"

@@ -3,10 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Configuração de IA"
         Width="560"
-        SizeToContent="Height"
+        Height="560"
         Background="#F4F0E7"
         FontFamily="Georgia"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
+        WindowState="Maximized"
         WindowStartupLocation="CenterOwner">
 
     <Window.Resources>
@@ -36,7 +37,7 @@
         </Style>
     </Window.Resources>
 
-    <StackPanel Margin="36,25,36,32">
+    <StackPanel Margin="36,25,36,32" MaxWidth="680" HorizontalAlignment="Center">
         <TextBlock Text="InstaFake Analyzer"
                    FontSize="24"
                    FontWeight="Bold"/>
