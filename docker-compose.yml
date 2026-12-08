@@ -1,10 +1,33 @@
 services:
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      # Redireciona automaticamente HTTP (80) para HTTPS (443)
+      - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
+      # Configuração do certificado SSL gratuito (Let's Encrypt)
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.letsencrypt.acme.email=dev.comunicaifsp@gmail.com"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - letsencrypt_data:/letsencrypt
+    networks:
+      - web_net
+
   api:
     build:
       context: ./InstaFakeAnalyzer
       dockerfile: Dockerfile
-    ports:
-      - "8081:8080"
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -19,3 +42,19 @@ services:
       Facebook__AccessToken: ${Facebook__AccessToken:?Set the Instagram access token}
       Facebook__VerifyToken: ${Facebook__VerifyToken:?Set the Instagram webhook verify token}
       AI_CONFIG_KEY: ${AI_CONFIG_KEY:-}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.insta-api.rule=Host(`insta-fake-analyzer.duckdns.org`)"
+      - "traefik.http.routers.insta-api.entrypoints=websecure"
+      - "traefik.http.routers.insta-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.insta-api.loadbalancer.server.port=8080"
+    networks:
+      - web_net
+
+networks:
+  web_net:
+    driver: bridge
+
+volumes:
+  letsencrypt_data:
+    name: instafakeanalyzer_letsencrypt
