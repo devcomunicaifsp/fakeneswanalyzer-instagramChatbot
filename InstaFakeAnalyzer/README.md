@@ -145,3 +145,75 @@ O endpoint `PUT /api/configuracao-ia` exige `AI_CONFIG_KEY` configurada **soment
 essa chave na tela do Client ao salvar; ela não deve ser embutida no aplicativo nem armazenada em `appsettings.json`.
 Use um valor aleatório forte, restrinja o acesso à tela de configuração a administradores e use HTTPS fora do
 desenvolvimento local. Não exponha a chave em logs ou capturas de tela.
+
+## Deploy na VPS Hostinger com GitHub Actions
+
+O deploy atual usa o workflow `.github/workflows/deploy-hostinger.yml`, executado quando há push para `main`, e a
+Action `hostinger/deploy-on-vps@v2`. O workflow envia o `docker-compose.yml` da raiz para o Docker Manager da VPS.
+Um resultado bem-sucedido no GitHub confirma que a solicitação de deploy foi aceita pela Hostinger; confirme a
+construção e o estado dos containers no Docker Manager e consulte os logs do projeto quando necessário.
+
+O Compose constrói a API usando `InstaFakeAnalyzer/Dockerfile`. A aplicação escuta na porta `8080` dentro da rede
+Docker, sem publicar essa porta diretamente no host. O Traefik recebe tráfego público nas portas `80` e `443` e
+encaminha as requisições HTTPS para a porta `8080` da API. Assim, o endpoint externo é servido pelo domínio, não
+pela porta `8081` usada antes do Traefik.
+
+### DuckDNS, DNS e HTTPS
+
+O domínio configurado nas labels do Traefik é `insta-fake-analyzer.duckdns.org`; o registro DuckDNS deve apontar
+para o IPv4 público atual da VPS (`189.12.111.75`, conforme a configuração atual). Se o IP público mudar, atualize
+o registro DuckDNS antes de esperar que o domínio e a emissão/renovação do certificado funcionem. Confirme a
+resolução DNS antes do primeiro deploy.
+
+O Traefik usa o desafio HTTP do Let's Encrypt: a porta TCP `80` precisa estar acessível publicamente para emitir e
+renovar certificados, e a porta TCP `443` precisa estar liberada para servir HTTPS. Essas portas também precisam
+estar livres no host; serviços que já ocupam `8000` ou `8080` não conflitam com esse Compose, mas qualquer serviço
+que já use `80` ou `443` conflitará. O e-mail ACME configurado no Compose deve ser válido.
+
+O Traefik grava os dados ACME em `/letsencrypt/acme.json`, montado no volume Docker nomeado
+`instafakeanalyzer_letsencrypt`. O volume sobrevive à recriação dos containers, desde que não seja removido. Não
+execute `docker compose down -v` nem exclua o volume ao atualizar o projeto. Mantenha um backup protegido desse
+volume; ele contém dados privados de certificados. O Traefik também recebe acesso somente de leitura ao socket
+Docker para descobrir os containers e suas labels; esse socket é altamente privilegiado, então proteja o acesso à
+VPS e ao Docker Manager.
+
+Depois que o DNS estiver apontando para a VPS e o certificado tiver sido emitido, a API fica disponível em
+`https://insta-fake-analyzer.duckdns.org`. Exemplos:
+
+- Lista de categorias: `https://insta-fake-analyzer.duckdns.org/api/categoria`
+- Callback do webhook do Instagram/Meta: `https://insta-fake-analyzer.duckdns.org/api/webhook/instagram`
+
+Configure no painel da Meta o callback HTTPS acima e o mesmo token de verificação que foi definido em
+`Facebook__VerifyToken`. A API usa `Urls__ApiUrl=http://localhost:8080/api/` para a chamada interna do worker ao
+endpoint de análise; não altere para o domínio público, pois essa chamada ocorre dentro do container.
+
+### Secrets e variáveis do GitHub
+
+Em **Settings → Secrets and variables → Actions**, crie os itens abaixo. Use secrets para credenciais e connection
+strings; o workflow atual espera estes nomes (os nomes de secrets no GitHub são escritos em maiúsculas):
+
+| Tipo | Nome | Uso |
+|---|---|---|
+| Secret | `HOSTINGER_API_KEY` | Autoriza a Action a solicitar o deploy na Hostinger |
+| Variable | `HOSTINGER_VM_ID` | ID numérico da VPS |
+| Variable | `DATABASEPROVIDER` | Provedor do EF Core; use `SqlServer` para Azure SQL |
+| Secret | `CONNECTIONSTRINGS__DEFAULTCONNECTION` | Connection string completa do banco |
+| Secret | `AI__GEMINI__APIKEY` | Chave do Gemini |
+| Secret | `AI__DEEPSEEK__APIKEY` | Chave do DeepSeek/OpenRouter |
+| Secret | `AI__RESEARCH__APIKEY` | Chave da Brave Search API |
+| Secret | `FACEBOOK__ACCESSTOKEN` | Token de acesso usado para responder no Instagram |
+| Secret | `FACEBOOK__VERIFYTOKEN` | Token de verificação do webhook configurado também na Meta |
+| Secret | `AI_CONFIG_KEY` | Chave administrativa do endpoint de configuração de IA |
+
+O workflow injeta esses valores como variáveis do container. Não coloque credenciais no Compose, no workflow ou em
+arquivos versionados. Para a conexão Azure SQL por autenticação SQL, use uma conta exclusiva da aplicação, com
+permissões mínimas, e uma connection string com criptografia habilitada. Autorize no firewall do Azure SQL o IP de
+saída da VPS. A conexão pode falhar se a rede/firewall ou o serviço Azure estiver temporariamente indisponível;
+verifique os logs do container se a API reiniciar.
+
+### Limitações operacionais do webhook
+
+A fila de mensagens e a deduplicação do Instagram são mantidas na memória do processo, não no volume ACME. Portanto,
+mensagens pendentes e IDs deduplicados podem se perder ao recriar ou reiniciar o container; isso não é corrigido
+pela persistência do volume do Traefik. A Action informa que a solicitação foi aceita, mas o estado final da API
+deve ser conferido no Docker Manager e testando os endpoints HTTPS acima.
