@@ -1,4 +1,4 @@
-﻿using InstaFakeAnalyzerClient.ApiServices;
+using InstaFakeAnalyzerClient.ApiServices;
 using InstaFakeAnalyzerClient.View;
 using InstaFakeAnalyzerClient.ViewModel;
 using Microsoft.Extensions.Configuration;
@@ -23,10 +23,13 @@ namespace InstaFakeAnalyzerClient
 
             var services = new ServiceCollection();
 
-            // Carregar appsettings.json
+            using var configuracaoPadrao = typeof(App).Assembly
+                .GetManifestResourceStream("InstaFakeAnalyzerClient.ConfiguracaoPadrao.json")
+                ?? throw new InvalidOperationException("Configuração padrão do Client ausente.");
             var config = new ConfigurationBuilder()
+                .AddJsonStream(configuracaoPadrao)
                 .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: false)
+                .AddJsonFile("appsettings.json", optional: true)
                 .Build();
 
             services.AddSingleton<IConfiguration>(config);

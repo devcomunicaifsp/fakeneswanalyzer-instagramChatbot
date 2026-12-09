@@ -1,122 +1,122 @@
-<Window
-    x:Class="InstaFakeAnalyzerClient.View.ViewChatbot"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:converters="clr-namespace:InstaFakeAnalyzerClient.Utils"
-    Width="900"
-    Height="600"
-    Background="#f4f6f8"
-    FontFamily="Segoe UI"
-    FontSize="14"
-    WindowState="Maximized"
-    WindowStartupLocation="CenterScreen">
+<Window x:Class="InstaFakeAnalyzerClient.View.ViewChatbot"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:InstaFakeAnalyzerClient.Utils"
+        Title="Conversar com o ChatBot"
+        Width="1040" Height="660" MinWidth="760" MinHeight="500"
+        WindowState="Maximized" WindowStartupLocation="CenterScreen"
+        Background="#F4F0E7" Foreground="#24241F" FontFamily="Segoe UI" FontSize="14">
     <Window.Resources>
-        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <Style x:Key="Painel" TargetType="Border">
+            <Setter Property="Background" Value="#FAF9F6"/>
+            <Setter Property="BorderBrush" Value="#CBC4B6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="20"/>
+        </Style>
+        <Style x:Key="Rotulo" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Campo" TargetType="TextBox">
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Background" Value="#FFFDF9"/>
+            <Setter Property="BorderBrush" Value="#CBC4B6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        </Style>
+        <Style x:Key="Botao" TargetType="Button">
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="#FAF9F6"/>
+            <Setter Property="BorderBrush" Value="#CBC4B6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
     </Window.Resources>
 
-
-    <Grid Margin="30">
+    <Grid Margin="28,24">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                        <Setter Property="IsEnabled" Value="False"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="2*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="3*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock
-            Margin="0,0,0,25"
-            HorizontalAlignment="Center"
-            FontSize="28"
-            FontWeight="Bold"
-            Foreground="#333"
-            Text="Análise Inteligente de Notícias" />
+        <DockPanel Margin="0,0,0,22" LastChildFill="True">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Botao}"
+                    Content="Voltar" Command="{Binding VoltarCommand}"/>
+            <TextBlock FontFamily="Georgia" FontWeight="Bold" FontSize="30"
+                       Text="Conversar com o ChatBot"/>
+        </DockPanel>
 
-        <TextBox
-            x:Name="txtNoticia"
-            Grid.Row="1"
-            Padding="10"
-            AcceptsReturn="True"
-            Background="White"
-            BorderBrush="#ddd"
-            BorderThickness="1"
-            FontSize="16"
-            Text="{Binding NoticiaInput, UpdateSourceTrigger=PropertyChanged}"
-            TextWrapping="Wrap"
-            VerticalScrollBarVisibility="Auto" />
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-        <Button
-            Grid.Row="2"
-            Width="160"
-            Height="40"
-            Margin="0,15"
-            HorizontalAlignment="Center"
-            Background="#0078D7"
-            Command="{Binding EnviarCommand}"
-            Content="Enviar para IA"
-            Cursor="Hand"
-            FontWeight="SemiBold"
-            Foreground="White" />
+            <Border Style="{StaticResource Painel}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-        <TextBlock
-            Grid.Row="3"
-            Margin="0,20,0,5"
-            FontWeight="SemiBold"
-            Foreground="#555"
-            Text="Resposta da IA:" />
+                    <TextBlock x:Name="RotuloNoticia" Style="{StaticResource Rotulo}" Text="Texto da notícia"/>
+                    <TextBox x:Name="txtNoticia" Grid.Row="1" Style="{StaticResource Campo}" AcceptsReturn="True"
+                             AutomationProperties.LabeledBy="{Binding ElementName=RotuloNoticia}"
+                             Text="{Binding NoticiaInput, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Grid.Row="2" Margin="0,14,0,0" HorizontalAlignment="Right"
+                            Style="{StaticResource Botao}" Background="#24241F" Foreground="White"
+                            Content="Analisar notícia" Command="{Binding EnviarCommand}"/>
+                </Grid>
+            </Border>
 
-        <TextBox
-            Grid.Row="4"
-            Padding="10"
-            Background="White"
-            BorderBrush="#ddd"
-            BorderThickness="1"
-            FontSize="16"
-            IsReadOnly="True"
-            Text="{Binding RespostaIA, UpdateSourceTrigger=PropertyChanged}"
-            TextWrapping="Wrap"
-            VerticalScrollBarVisibility="Auto" />
+            <Border Grid.Column="2" Style="{StaticResource Painel}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-        <StackPanel
-            Grid.Row="5"
-            Margin="0,30,0,0"
-            HorizontalAlignment="Center"
-            Orientation="Horizontal">
-
-            <Button
-                Width="100"
-                Height="40"
-                HorizontalAlignment="Center"
-                Background="#6c757d"
-                Command="{Binding VoltarCommand}"
-                Content="Voltar"
-                Cursor="Hand"
-                FontWeight="SemiBold"
-                Foreground="White" />
-
-        </StackPanel>
-        <Grid
-            Grid.RowSpan="7"
-            Background="#80000000"
-            Visibility="{Binding IsLoading, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource BoolToVisibilityConverter}}">
-            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Background="White">
-                    <TextBlock
-                        Margin="0,0,0,10"
-                        HorizontalAlignment="Center"
-                        FontSize="16"
-                        FontWeight="Bold"
-                        Text="Analisando com IA..." />
-                    <ProgressBar
-                        Width="200"
-                        Height="20"
-                        IsIndeterminate="True" />
-                </StackPanel>
-            </Grid>
+                    <TextBlock x:Name="RotuloResposta" Style="{StaticResource Rotulo}" Text="Resposta da IA"/>
+                    <Grid Grid.Row="1">
+                        <TextBox Style="{StaticResource Campo}" IsReadOnly="True"
+                                 AutomationProperties.LabeledBy="{Binding ElementName=RotuloResposta}"
+                                 Text="{Binding RespostaIA, Mode=OneWay}"/>
+                        <TextBlock Margin="13,12" Foreground="#5C574E" TextWrapping="Wrap"
+                                   IsHitTestVisible="False" Text="Envie uma notícia para ver a análise aqui.">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RespostaIA}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <ProgressBar Grid.Row="2" Margin="0,14,0,0" Height="5" IsIndeterminate="True"
+                                 Foreground="#336756" AutomationProperties.Name="Análise em andamento"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </Window>
