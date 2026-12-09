@@ -22,6 +22,7 @@ namespace InstaFakeAnalyzerClient.ViewModel
         private Noticia? _noticiaSelecionada;
         private string _pesquisa = "";
         private int _classificacaoFiltro;
+        private int _situacaoFiltro;
         private OpcaoCategoria? _categoriaFiltro = TodasAsCategorias;
         private bool _ocupado;
         private string _mensagem = "";
@@ -51,6 +52,12 @@ namespace InstaFakeAnalyzerClient.ViewModel
         {
             get => _classificacaoFiltro;
             set { _classificacaoFiltro = value; AplicarFiltros(); }
+        }
+
+        public int SituacaoFiltro
+        {
+            get => _situacaoFiltro;
+            set { _situacaoFiltro = value; AplicarFiltros(); }
         }
 
         public OpcaoCategoria? CategoriaFiltro
@@ -101,9 +108,9 @@ namespace InstaFakeAnalyzerClient.ViewModel
             _noticiaService = noticiaService;
             Noticias = new ListCollectionView(_noticias) { Filter = CorrespondeAosFiltros };
             _salvar = new RelayCommand(async () => await SalvarAsync(), () => Disponivel && Edicao is not null);
-            AtualizarCommand = new RelayCommand(async () => await CarregarFilaAsync());
+            AtualizarCommand = new RelayCommand(async () => await CarregarNoticiasAsync());
             VoltarCommand = new RelayCommand(Voltar);
-            _ = CarregarFilaAsync();
+            _ = CarregarNoticiasAsync();
         }
 
         private void Voltar()
@@ -112,7 +119,7 @@ namespace InstaFakeAnalyzerClient.ViewModel
             RequestClose?.Invoke();
         }
 
-        private async Task CarregarFilaAsync()
+        private async Task CarregarNoticiasAsync()
         {
             if (!Disponivel)
                 return;
@@ -121,7 +128,11 @@ namespace InstaFakeAnalyzerClient.ViewModel
             Mensagem = "Carregando notícias…";
             try
             {
-                var noticias = await _noticiaService.ObterNoticiasParaVerificarAsync();
+                var noticias = await _noticiaService.ObterNoticiasAsync();
+                var pendentes = await _noticiaService.ObterNoticiasParaVerificarAsync();
+                var idsPendentes = pendentes.Select(noticia => noticia.Id).ToHashSet();
+                foreach (var noticia in noticias)
+                    noticia.Revisada = !idsPendentes.Contains(noticia.Id);
                 var categoriaAnterior = CategoriaFiltro;
                 var nomes = noticias.Select(n => CategoriaDaNoticia(n))
                     .OfType<string>()
@@ -137,7 +148,7 @@ namespace InstaFakeAnalyzerClient.ViewModel
                 Categorias = categorias;
                 OnPropertyChanged(nameof(Categorias));
                 CategoriaFiltro = categorias.FirstOrDefault(item => item == categoriaAnterior) ?? TodasAsCategorias;
-                Mensagem = noticias.Count == 0 ? "Não há notícias pendentes de revisão." : "";
+                Mensagem = noticias.Count == 0 ? "Não há notícias cadastradas." : "";
             }
             catch (Exception ex)
             {
@@ -152,6 +163,14 @@ namespace InstaFakeAnalyzerClient.ViewModel
         private bool CorrespondeAosFiltros(object item)
         {
             var noticia = (Noticia)item;
+            var situacaoCorresponde = SituacaoFiltro switch
+            {
+                0 => !noticia.Revisada,
+                1 => noticia.Revisada,
+                _ => true
+            };
+            if (!situacaoCorresponde)
+                return false;
             if (CategoriaFiltro is { Todas: false } categoria &&
                 !string.Equals(CategoriaDaNoticia(noticia), categoria.Nome, StringComparison.CurrentCultureIgnoreCase))
                 return false;
@@ -194,10 +213,13 @@ namespace InstaFakeAnalyzerClient.ViewModel
             Mensagem = "Salvando revisão…";
             try
             {
-                await _noticiaService.AtualizarNoticiaAsync(edicao);
+                var revisada = await _noticiaService.AtualizarNoticiaAsync(edicao);
+                revisada.Revisada = true;
                 NoticiaSelecionada = null;
-                _noticias.Remove(selecionada);
+                _noticias[_noticias.IndexOf(selecionada)] = revisada;
                 AplicarFiltros();
+                if (Noticias.Contains(revisada))
+                    NoticiaSelecionada = revisada;
                 Mensagem = "Revisão salva.";
             }
             catch (Exception ex)

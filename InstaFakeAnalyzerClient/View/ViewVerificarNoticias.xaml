@@ -45,7 +45,7 @@ WindowStartupLocation="CenterScreen"
                     IsEnabled="{Binding Disponivel}" VerticalAlignment="Center"/>
             <StackPanel>
                 <TextBlock FontFamily="Georgia" FontWeight="Bold" FontSize="30" Text="Verificar notícias"/>
-                <TextBlock Foreground="#5C574E" Margin="0,4,0,0" Text="Selecione uma notícia pendente para revisar."/>
+                <TextBlock Foreground="#5C574E" Margin="0,4,0,0" Text="Selecione uma notícia para consultar ou editar a revisão."/>
             </StackPanel>
         </DockPanel>
 
@@ -54,6 +54,7 @@ WindowStartupLocation="CenterScreen"
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="180"/>
                 <ColumnDefinition Width="170"/>
+                <ColumnDefinition Width="155"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
@@ -78,7 +79,16 @@ WindowStartupLocation="CenterScreen"
                     <ComboBoxItem Content="Sem classificação"/>
                 </ComboBox>
             </StackPanel>
-            <Button Grid.Column="3" VerticalAlignment="Bottom" Content="Atualizar lista"
+            <StackPanel Grid.Column="3" Margin="0,0,12,0">
+                <TextBlock x:Name="RotuloSituacao" Style="{StaticResource Rotulo}" Text="Situação"/>
+                <ComboBox SelectedIndex="{Binding SituacaoFiltro, Mode=TwoWay}"
+                          AutomationProperties.LabeledBy="{Binding ElementName=RotuloSituacao}">
+                    <ComboBoxItem Content="Pendentes"/>
+                    <ComboBoxItem Content="Já verificadas"/>
+                    <ComboBoxItem Content="Todas"/>
+                </ComboBox>
+            </StackPanel>
+            <Button Grid.Column="4" VerticalAlignment="Bottom" Content="Atualizar lista"
                     Command="{Binding AtualizarCommand}"/>
         </Grid>
 
@@ -91,7 +101,7 @@ WindowStartupLocation="CenterScreen"
             <DataGrid ItemsSource="{Binding Noticias}" SelectedItem="{Binding NoticiaSelecionada, Mode=TwoWay}"
                       AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                       SelectionUnit="FullRow" IsSynchronizedWithCurrentItem="False" CanUserAddRows="False" CanUserDeleteRows="False"
-                      AutomationProperties.Name="Notícias pendentes de revisão"
+                      AutomationProperties.Name="Notícias para consulta e revisão"
                       HeadersVisibility="Column" RowHeight="39" ColumnHeaderHeight="35"
                       Background="#FAF9F6" RowBackground="#FAF9F6" AlternatingRowBackground="#F0ECE3"
                       BorderBrush="#CBC4B6" HorizontalGridLinesBrush="#E4DED1" GridLinesVisibility="Horizontal">
@@ -121,6 +131,8 @@ WindowStartupLocation="CenterScreen"
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Situação" Width="95" ElementStyle="{StaticResource Celula}"
+                                        Binding="{Binding SituacaoRevisao}"/>
                 </DataGrid.Columns>
             </DataGrid>
 

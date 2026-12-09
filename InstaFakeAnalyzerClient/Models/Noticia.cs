@@ -1,4 +1,6 @@
-﻿namespace InstaFakeAnalyzerClient.Models
+using System.Text.Json.Serialization;
+
+namespace InstaFakeAnalyzerClient.Models
 {
     public class Noticia
     {
@@ -10,5 +12,11 @@
         public string? CategoriaNome { get; set; }
         public bool? snFalsa { get; set; }
         public bool? snAnalizada { get; set; }
+
+        [JsonIgnore]
+        public bool Revisada { get; set; }
+
+        [JsonIgnore]
+        public string SituacaoRevisao => Revisada ? "Verificada" : "Pendente";
     }
 }
