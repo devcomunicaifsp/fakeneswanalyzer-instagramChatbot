@@ -1,63 +1,22 @@
-# InstaFakeAnalyzer
+# InstaFakeAnalyzer API
 
-## 📜 Descrição
+A API ASP.NET Core fornece endpoints para cadastro, análise e revisão de notícias, autenticação de usuários,
+configuração dos provedores de IA e integração com o webhook do Instagram. O Client WPF é um aplicativo separado;
+suas instruções estão em [`InstaFakeAnalyzerClient/README.md`](../InstaFakeAnalyzerClient/README.md).
 
-O **InstaFakeAnalyzer** é uma aplicação desktop desenvolvida em C# com WinForms/WPF que se conecta a uma API REST para combater a disseminação de fake news. O sistema permite que usuários:
+## Executar localmente
 
--   ✅ **Cadastrem novas notícias** para análise.
--   🔍 **Validem notícias existentes** no banco de dados, marcando como verdadeiras ou falsas, com justificativas.
--   🤖 **Consultem um chatbot com inteligência artificial**, que analisa uma notícia e retorna uma avaliação automática, além de uma justificativa baseada em IA.
+Na pasta `InstaFakeAnalyzer`, execute:
 
-O projeto promove o uso de inteligência artificial aliada à curadoria humana para verificação de informações.
+```powershell
+dotnet run
+```
 
----
+O `appsettings.json` local usa SQLite de teste. Para conectar o Client local, configure sua URL base
+`http://localhost:5170/api/` em `InstaFakeAnalyzerClient/appsettings.json` e confirme que a API está escutando
+nessa porta.
 
-## 🏗️ Tecnologias Utilizadas
-
--   💻 **C# (.NET) — WinForms / WPF**
--   🧠 **Inteligência Artificial via Endpoint de IA**
--   🔧 **HTTPClient** para comunicação com backend
--   ♻️ **Injeção de Dependência (DI)**
-
----
-
-## 🔗 Funcionalidades Principais
-
-### 📥 Cadastro de Notícias
-
--   Permite inserir novas notícias no banco.
--   As notícias ficam com status **"Não Verificada"** até serem avaliadas.
-
-### ✅ Verificação Manual de Notícias
-
--   Exibe uma notícia aleatória ainda não verificada.
--   Usuário Verificador pode:
-    -   Marcar como **"Fake News"** ou **"Verdadeira"**.
-    -   Inserir uma **justificativa** ou alterar a da IA sobre o motivo da validação.
--   Após salvar, uma nova notícia é carregada para continuar o processo.
-
-### 🤖 Consulta à IA (Chatbot)
-
--   Envia uma notícia para um modelo de IA treinado para avaliar seu conteúdo.
--   A IA retorna:
-    -   Se a notícia parece **falsa** ou **verdadeira**.
-    -   Uma **justificativa textual** explicando sua análise.
--   A nova pergunta(noticia) e justificativa da IA são salvas no banco e marcadas para analise dos verificadores.
-
----
-
-## 🚀 Como Executar o Projeto
-
-### É NECESSÁRIO TER A API RODANDO PARA O FUNCIONAMENTO DO CLIENT, CASO SEJA LOCALMENTE A APIURL DEVERÁ SER
-
-`http://localhost:5170/api` (Ajustar a porta conforme necessário)
-
-### 🔧 Client (Interface)
-
-1.  Clone o repositório da API.
-2.  Configure o `appsettings.json` com os dados da api (base url e apiurl).
-3.  Build o Projeto
-4.  Execute ou Debug
+Para executar em container, veja a seção [Deploy na VPS Hostinger com GitHub Actions](#deploy-na-vps-hostinger-com-github-actions).
 
 ### Configurar o provedor de IA da API
 
@@ -72,7 +31,7 @@ A API escolhe primeiro o provedor em `AI:Provider` e tenta, em ordem, os provedo
 
 Para usar o Gemini, configure `AI:Gemini:Model` (por padrão, `gemini-flash-latest`) e defina a chave fora do arquivo de configuração, na variável de ambiente `AI__Gemini__ApiKey`. Feche e abra novamente o terminal depois de criar uma variável de ambiente do Windows. O DeepSeek via OpenRouter precisa da própria chave em `AI__DeepSeek__ApiKey`; a chave do Gemini não serve para ele. O fallback ocorre para indisponibilidade HTTP (429/5xx), timeout, falha de rede ou resposta JSON inválida. Erros de configuração e autenticação não fazem fallback, para não mascarar credenciais incorretas.
 
-Para executar a API, abra um terminal na pasta `InstaFakeAnalyzer` e rode `dotnet run`. Para voltar ao DeepSeek, altere `AI:Provider` para `DeepSeek`; a chave correspondente deve estar configurada separadamente.
+Para voltar ao DeepSeek, altere `AI:Provider` para `DeepSeek`; a chave correspondente deve estar configurada separadamente.
 
 ### Eventos repetidos do Instagram
 
@@ -118,22 +77,20 @@ DatabaseProvider=SqlServer
 ConnectionStrings__DefaultConnection=Server=tcp:<servidor>.database.windows.net,1433;Initial Catalog=<banco>;Persist Security Info=False;User ID=<usuario>;Password=<senha>;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
 ```
 
-No PowerShell, use `$env:DatabaseProvider` e `$env:ConnectionStrings__DefaultConnection`. No Cloud Run, configure
-essas variáveis pela integração com Secret Manager; não grave a connection string no repositório. O banco Azure
+No PowerShell, use `$env:DatabaseProvider` e `$env:ConnectionStrings__DefaultConnection`. Em produção, configure
+essas variáveis por secrets no ambiente de deploy; não grave a connection string no repositório. O banco Azure
 precisa permitir a conexão de saída da aplicação. Para desenvolvimento, confirme primeiro as alterações no SQLite
-de teste; para produção, o provedor SQL Server apenas conecta ao esquema existente e não executa migrations ou
-cria/altera tabelas automaticamente.
+de teste. No SQL Server, a API não aplica migrations nem cria/altera automaticamente as tabelas principais
+`Noticia` e `Usuario`; na inicialização, cria `Categoria` e `ConfiguracaoIA` se não existirem, portanto a identidade
+do banco precisa ter permissão para isso.
 
-Como o worker atual chama o endpoint interno da própria API, configure também `Urls__ApiUrl=http://localhost:8080/api/`
-no Cloud Run, correspondente à porta exposta pelo Dockerfile.
+O worker chama o endpoint interno da própria API. No container, `Urls__ApiUrl` deve apontar para
+`http://localhost:8080/api/`, correspondente à porta interna configurada no Dockerfile. No Compose de produção essa
+variável já está definida.
 
 As migrations antigas do repositório foram geradas para PostgreSQL e não devem ser aplicadas ao Azure SQL. O
 esquema do arquivo exportado não contém uma coluna de data de cadastro da notícia; por isso, a API não persiste
 `DataCadastro` para notícias.
-
-**Ainda não está pronta para operação confiável no Cloud Run:** fila e deduplicação do webhook continuam em memória,
-e são perdidas em reinícios/escala para múltiplas instâncias. Antes da publicação, devem ser persistidas no banco
-ou movidas para um serviço de fila durável.
 
 ### Seleção de provedores de IA
 
@@ -215,5 +172,6 @@ verifique os logs do container se a API reiniciar.
 
 A fila de mensagens e a deduplicação do Instagram são mantidas na memória do processo, não no volume ACME. Portanto,
 mensagens pendentes e IDs deduplicados podem se perder ao recriar ou reiniciar o container; isso não é corrigido
-pela persistência do volume do Traefik. A Action informa que a solicitação foi aceita, mas o estado final da API
-deve ser conferido no Docker Manager e testando os endpoints HTTPS acima.
+pela persistência do volume do Traefik. A limitação aplica-se a qualquer hospedagem enquanto a fila e a deduplicação
+forem mantidas em memória. A Action informa que a solicitação foi aceita, mas o estado final da API deve ser
+conferido no Docker Manager e testando os endpoints HTTPS acima.

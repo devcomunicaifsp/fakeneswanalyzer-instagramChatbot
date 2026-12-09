@@ -1,58 +1,81 @@
-# InstaFakeAnalyzer
+# InstaFakeAnalyzer Client
 
-## 📜 Descrição
+Aplicativo desktop WPF em C#/.NET 9 para interagir com a API InstaFakeAnalyzer. O Client não acessa o banco
+diretamente: suas operações de notícias, categorias, usuários e configuração de IA são enviadas à API por HTTP.
 
-O **InstaFakeAnalyzer** é uma aplicação desktop desenvolvida em C# com WinForms/WPF que se conecta a uma API REST para combater a disseminação de fake news. O sistema permite que usuários:
+## Funcionalidades
 
--   ✅ **Cadastrem novas notícias** para análise.
--   🔍 **Validem notícias existentes** no banco de dados, marcando como verdadeiras ou falsas, com justificativas.
--   🤖 **Consultem um chatbot com inteligência artificial**, que analisa uma notícia e retorna uma avaliação automática, além de uma justificativa baseada em IA.
+- Login e cadastro de usuários da aplicação.
+- Consulta, cadastro e revisão manual de notícias.
+- Análise de conteúdo pelo chatbot, com exibição da resposta e categoria retornada pela API.
+- Seleção opcional de categoria ao cadastrar notícia.
+- Consulta e alteração dos provedores principal e reserva de IA.
 
-O projeto promove o uso de inteligência artificial aliada à curadoria humana para verificação de informações.
+## Requisitos
 
----
+- Windows compatível com .NET 9 Desktop.
+- API InstaFakeAnalyzer em execução e acessível pela rede.
 
-## 🏗️ Tecnologias Utilizadas
+## Configurar a URL da API
 
--   💻 **C# (.NET) — WinForms / WPF**
--   🧠 **Inteligência Artificial via Endpoint de IA**
--   🔧 **HTTPClient** para comunicação com backend
--   ♻️ **Injeção de Dependência (DI)**
+A URL base fica em `appsettings.json`, copiado para a pasta de saída/publicação do Client. A configuração atual
+aponta para a VPS:
 
----
+```json
+"Urls": {
+  "ApiUrl": "https://insta-fake-analyzer.duckdns.org/api/"
+}
+```
 
-## 🔗 Funcionalidades Principais
+Mantenha a barra final, pois o Client acrescenta rotas relativas como `noticia`, `categoria` e `usuario/login`.
+Para desenvolvimento com a API local, use a porta em que ela estiver escutando, por exemplo:
 
-### 📥 Cadastro de Notícias
+```json
+"Urls": {
+  "ApiUrl": "http://localhost:5170/api/"
+}
+```
 
--   Permite inserir novas notícias no banco.
--   As notícias ficam com status **"Não Verificada"** até serem avaliadas.
+`localhost` sempre se refere ao computador onde o Client está sendo executado. Para usuários em outros
+computadores, configure uma URL HTTPS acessível publicamente ou na rede local. O Client não alterna
+automaticamente entre a API remota e local; para trocar o destino, altere a URL e publique/execute a configuração
+atualizada.
 
-### ✅ Verificação Manual de Notícias
+## Executar e publicar
 
--   Exibe uma notícia aleatória ainda não verificada.
--   Usuário Verificador pode:
-    -   Marcar como **"Fake News"** ou **"Verdadeira"**.
-    -   Inserir uma **justificativa** ou alterar a da IA sobre o motivo da validação.
--   Após salvar, uma nova notícia é carregada para continuar o processo.
+Abra `InstaFakeAnalyzerClientServer.sln` no Visual Studio ou execute os comandos na pasta deste projeto:
 
-### 🤖 Consulta à IA (Chatbot)
+```powershell
+dotnet restore
+dotnet run
+```
 
--   Envia uma notícia para um modelo de IA treinado para avaliar seu conteúdo.
--   A IA retorna:
-    -   Se a notícia parece **falsa** ou **verdadeira**.
-    -   Uma **justificativa textual** explicando sua análise.
--   A nova pergunta(noticia) e justificativa da IA são salvas no banco e marcadas para analise dos verificadores.
+Para publicar uma versão Windows:
 
----
+```powershell
+dotnet publish -c Release
+```
 
-## 🚀 Como Executar o Projeto
+Distribua a saída de publicação junto com `appsettings.json`, verificando que `Urls:ApiUrl` aponta para a API
+correta. Não inclua nesse arquivo senhas, tokens ou chaves de serviços.
 
-### É NECESSÁRIO TER A API RODANDO PARA O FUNCIONAMENTO DO CLIENT, CASO SEJA LOCALMENTE A APIURL DEVERÁ SER `http://localhost:5170/api` (Ajustar a porta conforme necessário)
+## Login e configuração de IA
 
-### 🔧 Client (Interface)
+O login usa o e-mail e a senha de um usuário da aplicação armazenado no banco conectado à API selecionada. O WPF
+não usa a conta Microsoft/Entra para autenticar o usuário e não conecta diretamente ao Azure SQL.
 
-1.  Clone o repositório da API.
-2.  Configure o `appsettings.json` com os dados da api (base url e apiurl).
-3.  Build o Projeto
-4.  Execute ou Debug
+A configuração do provedor principal/reserva é persistida pela API. Ao salvar a seleção, a tela solicita a chave
+administrativa `AI_CONFIG_KEY`, que deve corresponder ao secret configurado somente no servidor. Não grave essa
+chave no `appsettings.json`, no código ou em arquivos distribuídos com o Client.
+
+As chaves dos provedores de IA, Brave Search e Instagram são usadas pela API e devem permanecer configuradas no
+servidor, nunca no WPF.
+
+## Dependência da API
+
+Sem conexão com a API, as operações do Client não ficam disponíveis. Em particular, alterações e análises não
+devem ser repetidas automaticamente em outro servidor após uma falha de rede: a API remota pode ter concluído uma
+operação mesmo que a resposta não tenha chegado ao Client.
+
+Consulte [`InstaFakeAnalyzer/README.md`](../InstaFakeAnalyzer/README.md) para instruções de execução da API, banco,
+provedores de IA, webhook do Instagram e deploy na VPS.
